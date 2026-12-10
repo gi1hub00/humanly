@@ -1,0 +1,9 @@
+{
+  "name": "humanly",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A local writing workspace for clear, natural rewrites.",
+  "engines": { "node": ">=22.16.0" },
+  "scripts": { "start": "node server.mjs", "test": "node --test" }
+}

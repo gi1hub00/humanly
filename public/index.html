@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f2">
+  <meta name="description" content="Make your writing feel more natural. A thoughtful text editor that keeps your meaning and helps you find your voice.">
+  <title>Humanly — Find your words.</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="m20 2 .6 1.4L22 4l-1.4.6L20 6l-.6-1.4L18 4l1.4-.6L20 2Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4c-9-2-17 2-15 10 2 8 15 6 15-10ZM4 21 16 9"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h5m5 0h6M4 17h10m5 0h1"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="16.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M3 9h10a7 7 0 0 1 0 14"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Humanly home"><span class="brand-mark">h<span>✳</span></span>humanly<span class="brand-period">.</span></a>
+      <nav aria-label="Main navigation"><a class="nav-active" href="#editor">The editor</a><button class="nav-link" id="how-button">How it works <span>↗</span></button></nav>
+      <button class="connection-button" id="connection-button"><span class="status-dot"></span><span id="engine-label">Connecting…</span><svg class="icon small"><use href="#i-sliders"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="tiny-star">✳</span> GOOD WRITING SOUNDS LIKE YOU</div>
+      <h1 id="page-title">Less robotic.<br class="mobile-break"> <em>More human.</em></h1>
+      <p>Give your words a little room to breathe.<br class="mobile-break"> Natural writing, with your meaning intact.</p>
+      <div class="intro-doodle" aria-hidden="true"><svg viewBox="0 0 110 70"><path d="M10 35c30-30 70-25 63 2-6 22-31 14-27-1 4-14 35-13 47 12m-1-13 3 15-15-1"/></svg><span>still you. just clearer.</span></div>
+    </section>
+
+    <section class="workspace" id="editor" aria-label="Text humanizer">
+      <div class="settings-bar">
+        <div class="tone-control"><label for="tone">Writing tone</label><div class="select-wrap"><select id="tone"><option value="natural">Natural</option><option value="conversational">Conversational</option><option value="professional">Professional</option></select><span aria-hidden="true">⌄</span></div></div>
+        <span class="settings-divider" aria-hidden="true"></span>
+        <fieldset class="strength-control"><legend>Rewrite level</legend><div class="segmented" id="strength-control"><button data-strength="light" aria-pressed="false" title="A light polish">Light</button><button data-strength="balanced" aria-pressed="true" title="A little more freedom">Balanced</button><button data-strength="deep" aria-pressed="false" title="The most editing; connect a model for full rewrites">Deep</button></div></fieldset>
+        <div class="settings-note"><svg class="icon"><use href="#i-leaf"/></svg><span>A fresh take. The same meaning.</span></div>
+      </div>
+
+      <div class="editors">
+        <div class="editor-panel source-panel">
+          <div class="panel-heading"><h2><span class="panel-dot"></span>Your text</h2><div class="panel-actions"><button class="text-button" id="sample-button">Try an example</button><button class="icon-button" id="clear-button" aria-label="Clear input" title="Clear input" disabled><svg class="icon"><use href="#i-close"/></svg></button></div></div>
+          <div class="textarea-wrap"><label for="source" class="sr-only">Text to humanize</label><textarea id="source" placeholder="Paste the words that need a human touch…" spellcheck="true" aria-describedby="source-count input-help"></textarea><div class="input-start" id="input-start"><button class="paste-button" id="paste-button"><svg class="icon"><use href="#i-copy"/></svg>Paste text</button><span>or drop a .txt file here</span></div></div>
+          <div class="panel-bottom"><span id="source-count">0 words <span class="count-separator">·</span> 0 / 20,000 characters</span><button class="icon-button" id="upload-button" title="Import a .txt or .md file" aria-label="Import a text file"><svg class="icon"><use href="#i-upload"/></svg></button><input id="file-input" type="file" accept=".txt,.md,text/plain,text/markdown" hidden></div>
+        </div>
+
+        <div class="editor-panel result-panel">
+          <div class="panel-heading"><h2><svg class="icon result-spark"><use href="#i-spark"/></svg>The human touch</h2><span class="result-status" id="result-status">A LITTLE MORE YOU</span></div>
+          <div class="result-area">
+            <div class="empty-result" id="empty-result"><div class="paper-art" aria-hidden="true"><div class="art-sheet back"></div><div class="art-sheet front"><span></span><span></span><span></span><span></span><svg class="icon"><use href="#i-spark"/></svg></div><span class="art-star">✧</span><span class="art-dot"></span></div><h3>Your next draft starts here.</h3><p>A little less stiff. A little more natural.<br>And still completely your idea.</p></div>
+            <label for="result" class="sr-only">Rewritten text, editable</label><textarea id="result" spellcheck="true" hidden aria-describedby="result-count"></textarea>
+            <div class="busy-state" id="busy-state" hidden><span class="busy-spinner"></span><span>Finding a more natural way to say it…</span></div>
+          </div>
+          <div class="panel-bottom result-bottom"><span id="result-count">Make yourself understood.</span><div class="panel-actions"><button class="icon-button" id="reuse-button" aria-label="Use result as input" title="Use as input" disabled><svg class="icon"><use href="#i-undo"/></svg></button><button class="icon-button" id="download-button" aria-label="Download rewritten text" title="Download text" disabled><svg class="icon"><use href="#i-download"/></svg></button><button class="copy-button" id="copy-button" disabled><svg class="icon"><use href="#i-copy"/></svg><span>Copy text</span></button></div></div>
+        </div>
+      </div>
+
+      <div class="workspace-footer"><p id="input-help"><svg class="icon small"><use href="#i-lock"/></svg><span id="privacy-label">Checking your connection…</span></p><div class="rewrite-actions"><span class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><button id="humanize-button" class="primary-button" disabled><svg class="icon"><use href="#i-spark"/></svg><span>Humanize text</span><svg class="icon button-arrow"><use href="#i-arrow"/></svg></button><button id="cancel-button" class="secondary-button" hidden>Cancel</button></div></div>
+      <div class="message" id="message" role="status" aria-live="polite" hidden></div>
+      <div id="changes" class="changes" hidden></div>
+    </section>
+
+    <div class="below-editor"><p><span class="little-circle">i</span> Better writing is the goal. No tool can guarantee an AI-detector result.</p><span class="made-for">MADE FOR YOUR OWN VOICE</span></div>
+
+    <section class="principles" aria-label="Made for better writing"><article><span class="principle-icon"><svg class="icon"><use href="#i-leaf"/></svg></span><div><h3>Keep the meaning.</h3><p>Your ideas, facts, and details<br>deserve to stay yours.</p></div></article><article><span class="principle-icon"><svg class="icon"><use href="#i-sliders"/></svg></span><div><h3>Find your own rhythm.</h3><p>Choose the tone and level<br>that feel right for you.</p></div></article><article><span class="principle-icon"><svg class="icon"><use href="#i-check"/></svg></span><div><h3>Make the final call.</h3><p>Edit the result, read it aloud,<br>and put your name to it.</p></div></article></section>
+  </main>
+  <footer class="site-footer"><span class="footer-brand">humanly.</span><span>A little clarity goes a long way.</span><span class="footer-version">YOUR WRITING SPACE <span>↗</span></span></footer>
+
+  <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-heading"><span class="eyebrow">A LITTLE GUIDANCE</span><button class="icon-button close-dialog" aria-label="Close guide"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="help-title">Your ideas. A fresh expression.</h2><ol class="how-steps"><li><span>01</span><div><h3>Bring your draft.</h3><p>Paste your text, try the example, or import a .txt or .md file. Up to 20,000 characters at a time.</p></div></li><li><span>02</span><div><h3>Set the mood.</h3><p>Pick a tone and rewrite level. Local editing trims formulaic wording. A connected model can reshape sentences and improve their flow.</p></div></li><li><span>03</span><div><h3>Make it yours.</h3><p>Review the result and edit it directly. Check names, facts, quotations, and anything you need to keep precise before copying or downloading.</p></div></li></ol><div class="dialog-note">Humanly helps with natural expression. It doesn't measure authorship or promise an AI-detector score.</div><button class="primary-button close-dialog">Back to my words <svg class="icon"><use href="#i-arrow"/></svg></button></dialog>
+
+  <dialog id="connection-dialog" aria-labelledby="connection-title"><div class="dialog-heading"><span class="eyebrow">YOUR REWRITING ENGINE</span><button class="icon-button close-dialog" aria-label="Close connection details"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="connection-title">Small edits or a fresh draft.</h2><div class="engine-card"><span class="status-dot"></span><div><strong id="engine-detail">Checking connection…</strong><p id="engine-description"></p></div></div><p>Local editing works immediately and simplifies common formal phrases in English. It won't fully rewrite every sentence.</p><details><summary>Connect a model for deeper rewriting <span>+</span></summary><div class="setup-details"><p>In the project folder, copy <code>.env.example</code> to <code>.env</code> and choose one:</p><p><strong>OpenAI</strong> — add your API key as <code>OPENAI_API_KEY</code>. Text is sent to OpenAI when you rewrite; API usage may incur charges.</p><p><strong>Ollama</strong> — set <code>OLLAMA_MODEL</code> to a model you've installed and run Ollama locally. Keep <code>OPENAI_API_KEY</code> empty to use Ollama.</p><p>Restart the app after changing settings. See <code>README.md</code> for commands. Keys stay on the server.</p></div></details><button class="secondary-button close-dialog">Got it</button></dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>

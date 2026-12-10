@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: humanly
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node server.mjs
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_ENV
+        value: production
