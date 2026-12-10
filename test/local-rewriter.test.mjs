@@ -9,6 +9,39 @@ test('simplifies wordy prose while retaining facts and paragraphs', () => {
   assert.equal(result.changes[0].count, 4);
 });
 
+test('edits common formal phrasing and word choices without inventing details', () => {
+  const source = 'We may utilize the existing tools to review 12.5% of the samples.\r\n\r\nAs a consequence of the delay, Ada has made use of the backup system. However, the result might not be final.';
+  const result = rewriteLocal(source, { tone: 'professional', strength: 'deep' });
+  assert.equal(result.text, 'We may use the existing tools to review 12.5% of the samples.\r\n\r\nBecause of the delay, Ada has used the backup system. However, the result might not be final.');
+  assert.ok(result.changes.length > 0);
+});
+
+test('keeps literal times, noun complements, verb tense and quantity restrictions', () => {
+  const examples = [
+    'At the end of the day, the cleaner locks the office.',
+    'I object to the fact that Ada must pay £40.',
+    'The trial has commenced after 3 delays.',
+    'The trial commenced after 3 delays.',
+    'We selected a number of decimal places for each value.',
+    'A small number of 12 is not enough.',
+    'The rule applies in most cases involving fraud.',
+    'In many cases involving children, the hearing is private.',
+    'I asked for the reason that you left.',
+    'I see this as a result of the review.',
+    'The paper deals with the exception of rare events.',
+  ];
+  for (const source of examples) {
+    assert.equal(rewriteLocal(source, { tone: 'professional', strength: 'deep' }).text, source);
+  }
+});
+
+test('adds clarity edits only at the selected strength and protects exact source content', () => {
+  const source = 'As a result of the storm, we may make use of 3 backups.\n\n"We utilize 7 tools." We bought Utilise software. [utilize](https://example.com/utilize)';
+  assert.equal(rewriteLocal(source, { tone: 'professional', strength: 'light' }).text, source);
+  assert.equal(rewriteLocal(source, { tone: 'professional', strength: 'balanced' }).text,
+    'Because of the storm, we may use 3 backups.\n\n"We utilize 7 tools." We bought Utilise software. [utilize](https://example.com/utilize)');
+});
+
 test('keeps quoted material, references, links, emails and inline code verbatim', () => {
   const protectedParts = [
     '"In order to win, I will not leave."',
@@ -108,7 +141,8 @@ test('does not change already natural prose or add content', () => {
   const result = rewriteLocal(source);
   assert.equal(result.text, source);
   assert.equal(result.changes.length, 0);
-  assert.match(result.warnings[0], /original text was kept/i);
+  assert.match(result.warnings[0], /original is unchanged/i);
+  assert.equal(rewriteLocal('A number of 12 tests passed.').text, 'A number of 12 tests passed.');
   assert.deepEqual(rewriteLocal(''), { text: '', changes: [], warnings: [] });
 });
 

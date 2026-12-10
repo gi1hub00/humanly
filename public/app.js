@@ -4,12 +4,14 @@ const result = $('result');
 const tone = $('tone');
 const humanize = $('humanize-button');
 const maxCharacters = 20_000;
-let strength = 'balanced';
+let strength = 'deep';
 let busy = false;
 let connected = false;
 let controller = null;
 let toastTimer;
 let engineStatus = null;
+let checkingConnection = false;
+const runningLocally = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
 const example = `In order to build meaningful connections, we need to communicate clearly. It is important to note that good writing is not about using complicated words; it is about helping your audience understand your ideas.
 
@@ -68,26 +70,56 @@ function setBusy(value) {
 }
 
 async function checkConnection() {
+  if (checkingConnection) return;
+  checkingConnection = true;
+  const connectionController = new AbortController();
+  // A free hosting instance can take a minute to wake. Use a controller rather
+  // than AbortSignal.timeout so the same code also works in older Safari.
+  const connectionTimeout = setTimeout(() => connectionController.abort(), 65_000);
+  $('retry-connection').disabled = true;
+  $('engine-label').textContent = 'Connecting…';
   try {
-    const response = await fetch('/api/status', { signal: AbortSignal.timeout(8000) });
+    const response = await fetch('/api/status', { signal: connectionController.signal, cache: 'no-store' });
     if (!response.ok) throw new Error('Unable to reach the rewriting engine.');
     engineStatus = await response.json();
+    if (!['local', 'openai', 'ollama'].includes(engineStatus.engine)) throw new Error('Invalid engine status.');
     connected = true;
     const isLocal = engineStatus.engine === 'local';
     const isOllama = engineStatus.engine === 'ollama';
-    $('engine-label').textContent = isLocal ? 'Local editing' : isOllama ? 'Ollama connected' : 'OpenAI connected';
-    $('engine-detail').textContent = isLocal ? 'Local editing is ready' : `${isOllama ? 'Ollama' : 'OpenAI'} · ${engineStatus.model || 'Model configured'}`;
-    $('engine-description').textContent = isLocal ? 'No account needed. Your text stays on this device.' : 'The model is configured. Its availability is checked when you rewrite.';
-    $('privacy-label').textContent = isLocal ? 'Your text stays on this device.' : isOllama ? 'Your text is sent to your configured Ollama server.' : 'Your text is sent to OpenAI for rewriting.';
+    $('engine-label').textContent = isLocal ? 'Phrase editor' : isOllama ? 'Ollama connected' : 'OpenAI connected';
+    $('connection-button').setAttribute('aria-label', isLocal ? 'Phrase editor: view capabilities' : 'Model rewrite: view connection details');
+    $('engine-detail').textContent = isLocal ? 'Phrase editing is ready' : `${isOllama ? 'Ollama' : 'OpenAI'} · ${engineStatus.model || 'Model configured'}`;
+    $('engine-description').textContent = isLocal ? 'This editor simplifies common formal phrases. A language model is needed to rework whole sentences and paragraphs.' : 'The model is configured. Its availability is checked when you rewrite.';
+    $('engine-note').textContent = isLocal ? 'Phrase editing is active. It simplifies matching phrases; full paragraph rewrites need a connected language model.' : 'Model rewriting is active. Review the result to check meaning, facts and tone.';
+    $('privacy-label').textContent = isLocal ? (runningLocally ? 'Processed on this computer. No rewrite history is stored.' : 'Sent to Humanly’s server for phrase editing. No rewrite history is stored.') : isOllama ? 'Your text is sent to the configured Ollama server.' : 'Your text is sent to OpenAI for rewriting.';
+    $('retry-connection').hidden = true;
+    showMessage('');
   } catch {
     connected = false;
     $('engine-label').textContent = 'Engine offline';
     $('engine-detail').textContent = 'The app server is unavailable';
-    $('engine-description').textContent = 'Start the app with node server.mjs, then reload this page.';
-    $('privacy-label').textContent = 'Start the app server to rewrite.';
-    showMessage('The rewriting engine is offline. Run node server.mjs in the project folder, then reload this page.', true);
+    $('engine-description').textContent = runningLocally ? 'Start the app with node server.mjs, then retry the connection.' : 'The hosting service may be waking up, or the connection to it may be unavailable.';
+    $('privacy-label').textContent = 'Waiting for the rewriting service.';
+    $('engine-note').textContent = 'The rewriting service could not be reached. Your input stays here while you retry.';
+    $('retry-connection').hidden = false;
+    showMessage(runningLocally ? 'Run node server.mjs in the project folder, then retry the connection.' : 'Couldn’t reach the rewriting service. Wait a minute and retry. If it continues, check your network connection.', true);
+  } finally {
+    clearTimeout(connectionTimeout);
+    checkingConnection = false;
+    $('retry-connection').disabled = false;
   }
   refreshInput();
+}
+
+function clearOutput(title = 'Your next draft starts here.', description = 'A little less stiff. A little more natural. And still completely your idea.') {
+  result.value = '';
+  result.hidden = true;
+  $('empty-result').hidden = false;
+  $('empty-result').querySelector('h3').textContent = title;
+  $('empty-result').querySelector('p').textContent = description;
+  $('result-status').textContent = 'A LITTLE MORE YOU';
+  showChanges([]);
+  refreshOutput();
 }
 
 function showChanges(changes) {
@@ -108,6 +140,7 @@ function showChanges(changes) {
 async function rewrite() {
   if (busy || humanize.disabled) return;
   showMessage('');
+  clearOutput();
   setBusy(true);
   const requestController = new AbortController();
   controller = requestController;
@@ -122,20 +155,29 @@ async function rewrite() {
     const data = await response.json().catch(() => { throw new Error('The engine returned an unreadable response. Please try again.'); });
     if (!response.ok) throw new Error(typeof data.error === 'string' ? data.error : data.error?.message || 'The rewrite could not be completed. Please try again.');
     if (typeof data.text !== 'string' || !data.text.trim()) throw new Error('The engine returned an empty result. Your original text is still here.');
+    const unchanged = data.text.replace(/\s+/gu, ' ').trim() === source.value.replace(/\s+/gu, ' ').trim();
+    if (unchanged) {
+      clearOutput('No rewrite was produced.', 'Your original is still in the input. Nothing has been changed or presented as a new draft.');
+      $('result-status').textContent = 'NO EDIT MADE';
+      showMessage(data.engine === 'local'
+        ? 'This passage has no matching phrase edits. The phrase editor cannot rework arbitrary sentences; a connected language model is needed for that.'
+        : 'The model returned unchanged wording. Try a different tone or rewrite level. Your original text is still here.');
+      return;
+    }
     result.value = data.text;
     result.hidden = false;
     $('empty-result').hidden = true;
-    $('result-status').textContent = data.text === source.value ? 'ORIGINAL KEPT' : 'READY FOR YOUR TOUCH';
+    $('result-status').textContent = 'READY FOR YOUR TOUCH';
     showChanges(data.changes);
     const warnings = Array.isArray(data.warnings) ? data.warnings.filter((item) => typeof item === 'string') : [];
     if (warnings.length) showMessage(warnings.join(' '));
-    else if (data.engine === 'local') showMessage('Edited locally. Review your draft and adjust anything that doesn’t sound like you.');
+    else if (data.engine === 'local') showMessage('Phrase edits applied. Review your draft and adjust anything that doesn’t sound like you.');
     else showMessage('Your fresh draft is ready. Review the wording and check the details before using it.');
   } catch (error) {
     if (requestController.signal.aborted) {
       showMessage(requestController.signal.reason === 'timeout' ? 'The rewrite took too long. Your text is still here; you can try again.' : 'Rewrite cancelled. Your text is still here.');
     } else {
-      showMessage(error instanceof TypeError ? 'Couldn’t reach the engine. Check that the app server is running, then try again.' : error.message || 'Something went wrong. Please try again.', true);
+      showMessage(error instanceof TypeError ? 'Couldn’t reach the rewriting service. Check your connection, then try again.' : error.message || 'Something went wrong. Please try again.', true);
     }
   } finally {
     clearTimeout(timeout);
@@ -168,12 +210,14 @@ document.querySelectorAll('[data-strength]').forEach((button) => {
 
 $('sample-button').addEventListener('click', () => {
   source.value = example;
+  clearOutput();
   refreshInput();
   showMessage('');
   source.focus();
 });
 $('clear-button').addEventListener('click', () => {
   source.value = '';
+  clearOutput();
   refreshInput();
   source.focus();
   showMessage('');
@@ -261,6 +305,7 @@ $('reuse-button').addEventListener('click', () => {
 function openDialog(id) { $(id).showModal(); }
 $('how-button').addEventListener('click', () => openDialog('help-dialog'));
 $('connection-button').addEventListener('click', () => openDialog('connection-dialog'));
+$('retry-connection').addEventListener('click', checkConnection);
 document.querySelectorAll('.close-dialog').forEach((button) => button.addEventListener('click', () => button.closest('dialog').close()));
 document.querySelectorAll('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
   const rect = dialog.getBoundingClientRect();

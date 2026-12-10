@@ -45,6 +45,39 @@ test('Ollama uses local chat endpoint and rejects truncated output', async () =>
   await assert.rejects(rewriteWithProvider('A source.', { config: ollama, fetchImpl: async () => Response.json({ done: true, done_reason: 'length', message: { content: 'Partial' } }) }), /did not finish/);
 });
 
+test('identical and whitespace-only model responses explicitly keep the original', async () => {
+  const source = 'The results may differ for 24 people.\n\nKeep reviewing the findings.';
+  for (const config of [openai, ollama]) {
+    for (const whitespaceOnly of [false, true]) {
+      const result = await rewriteWithProvider(source, { config, fetchImpl: async (_url, options) => {
+        const body = JSON.parse(options.body);
+        const input = config.engine === 'openai' ? body.input : body.messages.at(-1).content;
+        const output = whitespaceOnly ? `  ${input.replace(/\s+/g, ' ')}\n` : input;
+        return Response.json(config.engine === 'openai'
+          ? { status: 'completed', output_text: output }
+          : { done: true, message: { content: output } });
+      } });
+      assert.equal(result.text, source, `${config.engine}: preserve original formatting when no wording changed`);
+      assert.deepEqual(result.changes, []);
+      assert.match(result.warnings[0], /no rewrite was made/i);
+    }
+  }
+});
+
+test('a wording edit is returned with a review warning rather than a no-edit warning', async () => {
+  const result = await rewriteWithProvider('The results may differ. We recommend a review.', {
+    config: openai, tone: 'natural', strength: 'deep',
+    fetchImpl: async (_url, options) => {
+      const { instructions } = JSON.parse(options.body);
+      assert.match(instructions, /fresh sentence structure/);
+      assert.match(instructions, /Preserve negation, uncertainty, attribution/);
+      return Response.json({ status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'We recommend reviewing the results, which may differ.' }] }] });
+    },
+  });
+  assert.equal(result.text, 'We recommend reviewing the results, which may differ.');
+  assert.deepEqual(result.warnings, ['Review the rewrite for accuracy before use.']);
+});
+
 test('model mode retains curly and single quotes, references and unclosed code fences', async () => {
   const source = "A source with ‘exact text’ and 'another quotation' [1].\n\n```js\nconst value = 'do not rewrite';\n";
   const result = await rewriteWithProvider(source, { config: openai, fetchImpl: async (_url, options) => {
@@ -62,6 +95,13 @@ test('provider errors never leak upstream response bodies or silently use local 
   await assert.rejects(rewriteWithProvider('Input.', { config: openai, fetchImpl: async () => Response.json({ status: 'completed', output: [] }) }), /no rewritten text/);
   await assert.rejects(rewriteWithProvider('Input.', { config: openai, fetchImpl: async () => Response.json({ status: 'incomplete', output_text: 'Partial' }) }), /did not finish/);
   await assert.rejects(rewriteWithProvider('Input 42.', { config: openai, fetchImpl: async () => Response.json({ status: 'completed', output_text: 'Changed input.' }) }), /protected/);
+});
+
+test('malformed provider payloads produce controlled errors instead of type errors', async () => {
+  for (const payload of [null, [], { status: 'completed', output: {} }, { status: 'completed', output: [null, { type: 'message', content: [null, { type: 'output_text', text: 123 }] }] }]) {
+    await assert.rejects(rewriteWithProvider('Input.', { config: openai, fetchImpl: async () => Response.json(payload) }),
+      (error) => error.name === 'ProviderError' && error.status === 502);
+  }
 });
 
 test('network and cancellation errors have actionable messages', async () => {

@@ -46,9 +46,10 @@
       <div class="settings-bar">
         <div class="tone-control"><label for="tone">Writing tone</label><div class="select-wrap"><select id="tone"><option value="natural">Natural</option><option value="conversational">Conversational</option><option value="professional">Professional</option></select><span aria-hidden="true">⌄</span></div></div>
         <span class="settings-divider" aria-hidden="true"></span>
-        <fieldset class="strength-control"><legend>Rewrite level</legend><div class="segmented" id="strength-control"><button data-strength="light" aria-pressed="false" title="A light polish">Light</button><button data-strength="balanced" aria-pressed="true" title="A little more freedom">Balanced</button><button data-strength="deep" aria-pressed="false" title="The most editing; connect a model for full rewrites">Deep</button></div></fieldset>
+        <fieldset class="strength-control"><legend>Rewrite level</legend><div class="segmented" id="strength-control"><button data-strength="light" aria-pressed="false" title="A light polish">Light</button><button data-strength="balanced" aria-pressed="false" title="A little more freedom">Balanced</button><button data-strength="deep" aria-pressed="true" title="More local phrase edits; connect a model for a fuller rewrite">Deep</button></div></fieldset>
         <div class="settings-note"><svg class="icon"><use href="#i-leaf"/></svg><span>A fresh take. The same meaning.</span></div>
       </div>
+      <p class="engine-note" id="engine-note" role="status">Checking the available editing engine…</p>
 
       <div class="editors">
         <div class="editor-panel source-panel">
@@ -70,6 +71,7 @@
 
       <div class="workspace-footer"><p id="input-help"><svg class="icon small"><use href="#i-lock"/></svg><span id="privacy-label">Checking your connection…</span></p><div class="rewrite-actions"><span class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd></span><button id="humanize-button" class="primary-button" disabled><svg class="icon"><use href="#i-spark"/></svg><span>Humanize text</span><svg class="icon button-arrow"><use href="#i-arrow"/></svg></button><button id="cancel-button" class="secondary-button" hidden>Cancel</button></div></div>
       <div class="message" id="message" role="status" aria-live="polite" hidden></div>
+      <div class="connection-retry"><button id="retry-connection" class="secondary-button" hidden>Retry connection</button></div>
       <div id="changes" class="changes" hidden></div>
     </section>
 

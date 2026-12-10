@@ -28,7 +28,7 @@ This app has no user accounts or per-user billing limits. Deploy it with the def
 
 ## Choose a rewriting engine
 
-**Local editor (default):** works immediately without a key, account, network, or model download. It applies conservative English editing rules to formulaic wording. It cannot perform the full contextual rewrites of a language model. Natural, Conversational, and Professional tones change the applicable rules; rewrite strength changes how many rule groups apply. A passage may need no changes. It preserves protected quotations, numbers, code and links; always review the result.
+**Phrase editor (default):** runs on the app server without a key, model account or model download. A hosted copy sends input to that server. It applies conservative English editing rules to formulaic wording; it cannot perform the full contextual rewrites of a language model. Natural, Conversational, and Professional tones change the applicable rules; rewrite strength changes how many rule groups apply. The browser starts on Deep. A passage with no matching edits shows **No edit made** and leaves the output empty, with the original kept in the input. An unchanged model response is handled the same way. It preserves protected quotations, numbers, code and links; always review the result.
 
 **OpenAI:** add `OPENAI_API_KEY` to `.env` and restart. `OPENAI_MODEL` defaults to `gpt-6.2-sol` and can be changed to a Responses API model available to your account. Text is sent to OpenAI for this mode. Usage is billed to your API account; this app does not use your ChatGPT subscription. The API key remains on the server and is never sent to the browser. Requests use `store: false`.
 
